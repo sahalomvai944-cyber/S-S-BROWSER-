@@ -1,0 +1,17 @@
+
+{
+  "name": "S S BROWSER",
+  "short_name": "SS Browser",
+  "description": "Fast, Secure and Smart Browser",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f8f9fa",
+  "theme_color": "#ffffff",
+  "categories": [
+    "utilities",
+    "productivity"
+  ],
+  "lang": "en"
+}
