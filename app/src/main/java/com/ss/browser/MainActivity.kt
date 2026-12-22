@@ -35,7 +35,6 @@ import java.util.concurrent.Executors
 class MainActivity : Activity() {
     private lateinit var web: WebView
     private lateinit var address: EditText
-    private lateinit var searchInput: EditText
     private lateinit var progress: View
     private lateinit var backButton: TextView
     private val prefs by lazy { getSharedPreferences("ss_browser", Context.MODE_PRIVATE) }
@@ -71,7 +70,10 @@ class MainActivity : Activity() {
         .brandLogo{width:min(100%,310px);margin:0 auto 10px;display:block;filter:drop-shadow(0 8px 12px #1455a522)}
         .brandWord{font-size:25px;letter-spacing:1.6px;margin:0 0 5px;color:#101c35;font-weight:900}
         .brandWord span{color:#1769e8}
-        .sub{margin:0 0 34px;color:#65738b;font-size:12px;letter-spacing:2.1px;font-weight:700;text-transform:uppercase}
+        .sub{margin:0 0 24px;color:#65738b;font-size:12px;letter-spacing:2.1px;font-weight:700;text-transform:uppercase}
+        .homeSearch{height:52px;max-width:460px;margin:0 auto 34px;padding:0 14px;display:flex;align-items:center;gap:10px;border:1px solid #dadce0;border-radius:28px;box-shadow:0 2px 6px #20212412;background:#fff}
+        .homeSearch input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:15px;color:#202124}
+        .homeSearch button{border:0;background:transparent;color:#1769e8;font-size:20px;padding:6px 4px}
         .section{text-align:left;margin:0 auto;max-width:460px}
         .sectionTitle{font-size:14px;font-weight:600;color:#3c4043;margin:0 0 16px 4px}
         .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 8px}
@@ -94,6 +96,7 @@ class MainActivity : Activity() {
         <circle cx="253" cy="75" r="23" fill="url(#ssBlue)" stroke="#fff" stroke-width="3"/>
         <path d="M230 75h46 M253 52c-13 12-13 34 0 46 M253 52c13 12 13 34 0 46 M234 64h38 M234 86h38" fill="none" stroke="url(#ssSilver)" stroke-width="1.8" opacity=".95"/>
         </svg><h1 class="brandWord"><span>S S</span> BROWSER</h1><p class="sub">YOUR BROWSER · YOUR WORLD</p>
+        <form class="homeSearch" onsubmit="event.preventDefault();var q=this.querySelector('input').value.trim();if(q)location.href='ssbrowser://search/'+encodeURIComponent(q)"><input type="search" placeholder="Search the web" aria-label="Search the web"><button type="submit" aria-label="Search">⌕</button></form>
         <section class="section"><div class="sectionTitle">Your shortcuts</div><div class="tiles">
         <a class="tile" href="https://www.youtube.com"><span class="tileIcon">▶</span><span class="tileName">YouTube</span></a>
         <a class="tile" href="https://www.facebook.com"><span class="tileIcon">f</span><span class="tileName">Facebook</span></a>
@@ -229,33 +232,6 @@ class MainActivity : Activity() {
         addressRow.addView(address,LinearLayout.LayoutParams(0,dp(50),1f))
         addressRow.addView(label("➜",20f,Color.WHITE,true).apply { background = shape(Color.rgb(26,115,232),radius=18); setOnClickListener { openAddress(address.text.toString()) } },LinearLayout.LayoutParams(dp(40),dp(40)))
         addressRow.addView(action("⋮","Browser menu") { showMenu(addressRow) },LinearLayout.LayoutParams(dp(38),dp(40)))
-        val searchRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12),0,dp(6),0); background = shape(Color.WHITE,Color.rgb(218,220,224),25) }
-        searchInput = EditText(this).apply {
-            hint = "Search the web"; setSingleLine(true); textSize = 15f
-            setTextColor(Color.rgb(32,33,36)); setHintTextColor(Color.rgb(95,99,104))
-            setBackgroundColor(Color.TRANSPARENT); imeOptions = EditorInfo.IME_ACTION_SEARCH
-            setPadding(dp(4),0,dp(4),0)
-        }
-        searchRow.addView(searchInput, LinearLayout.LayoutParams(0,dp(50),1f))
-        searchRow.addView(action("🎙","Voice search") {
-            try {
-                val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                    putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak to search")
-                }
-                startActivityForResult(intent, 101)
-            } catch (_: Exception) { Toast.makeText(this,"Voice search is unavailable",Toast.LENGTH_SHORT).show() }
-        }, LinearLayout.LayoutParams(dp(42),dp(42)))
-        searchRow.addView(action("▣","Choose an image") {
-            val intent = Intent(Intent.ACTION_GET_CONTENT).apply { type = "image/*" }
-            try { startActivityForResult(Intent.createChooser(intent,"Choose image"),102) }
-            catch (_: Exception) { Toast.makeText(this,"No image picker found",Toast.LENGTH_SHORT).show() }
-        }, LinearLayout.LayoutParams(dp(42),dp(42)))
-        searchInput.setOnEditorActionListener { _,id,_ ->
-            if (id == EditorInfo.IME_ACTION_SEARCH || id == EditorInfo.IME_ACTION_DONE || id == EditorInfo.IME_ACTION_GO) {
-                search(searchInput.text.toString()); true
-            } else false
-        }
         val controls = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(0,dp(9),0,dp(9)) }
         fun addControl(t: String,d: String,cb: () -> Unit): TextView { val v=action(t,d,cb); controls.addView(v,LinearLayout.LayoutParams(0,dp(43),1f).apply { marginStart=dp(3); marginEnd=dp(3) }); return v }
         backButton = addControl("‹","Back") { if (web.canGoBack()) web.goBack() }
@@ -303,7 +279,6 @@ class MainActivity : Activity() {
         })
         address.setOnEditorActionListener { _,id,_ -> if(id==EditorInfo.IME_ACTION_GO || id==EditorInfo.IME_ACTION_DONE){openAddress(address.text.toString());true}else false }
         root.addView(addressRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50)))
-        root.addView(searchRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50)).apply { topMargin = dp(12); bottomMargin = dp(8) })
         root.addView(controls)
         root.addView(progress,LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,dp(2)))
         root.addView(web,LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,0,1f))
