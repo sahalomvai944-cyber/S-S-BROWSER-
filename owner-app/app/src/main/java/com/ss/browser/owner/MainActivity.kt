@@ -99,7 +99,7 @@ class MainActivity : Activity() {
         try {
             val options = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
                 .requestEmail()
-                .requestIdToken(getString(com.google.firebase.auth.R.string.default_web_client_id))
+                .requestIdToken(getString(com.ss.browser.owner.R.string.default_web_client_id))
                 .build()
             val client = GoogleSignIn.getClient(this, options)
             startActivityForResult(client.signInIntent, googleRequestCode)
