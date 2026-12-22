@@ -83,12 +83,7 @@ class MainActivity : Activity() {
     private fun openAddress(raw: String) {
         val input = raw.trim()
         if (input.isEmpty()) return
-        val known = mapOf("youtube" to "https://www.youtube.com", "facebook" to "https://www.facebook.com",
-            "instagram" to "https://www.instagram.com", "tiktok" to "https://www.tiktok.com",
-            "telegram" to "https://web.telegram.org", "whatsapp" to "https://web.whatsapp.com",
-            "wikipedia" to "https://www.wikipedia.org")
         when {
-            known.containsKey(input.lowercase()) -> loadWebsite(known[input.lowercase()]!!)
             input.startsWith("https://") || input.startsWith("http://") -> loadWebsite(input)
             !input.contains(" ") && input.contains(".") -> loadWebsite("https://$input")
             else -> search(input)
@@ -126,10 +121,13 @@ class MainActivity : Activity() {
                     val link = item.optString("url", "")
                     val desc = item.optString("description", "")
                     if (link.startsWith("https://") || link.startsWith("http://")) {
-                        cards.append("<article class='result'><a class='resultTitle' href='")
+                        val host = Uri.parse(link).host ?: ""
+                        val iconUrl = "https://www.google.com/s2/favicons?domain=" + URLEncoder.encode(host, "UTF-8") + "&sz=64"
+                        cards.append("<article class='result'><div class='site'><img class='favicon' src='")
+                            .append(escapeHtml(iconUrl)).append("' onerror='this.style.display=\'none\''><span>")
+                            .append(escapeHtml(host)).append("</span></div><a class='resultTitle' href='")
                             .append(escapeHtml(link)).append("'>").append(escapeHtml(title))
-                            .append("</a><div class='url'>").append(escapeHtml(link))
-                            .append("</div><p>").append(escapeHtml(desc)).append("</p></article>")
+                            .append("</a><p>").append(escapeHtml(desc)).append("</p></article>")
                     }
                 }
                 val page = resultsHtml(q, if (cards.isEmpty()) "<p class='empty'>No results found. Try another search.</p>" else cards.toString())
@@ -151,7 +149,7 @@ class MainActivity : Activity() {
     *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#17395c,#091321 48%);color:#eaf4ff;font-family:Arial;padding:22px 16px 40px}
     .top{max-width:720px;margin:0 auto 20px}.brand{font-size:12px;letter-spacing:3px;color:#8acbff;font-weight:bold}.query{font-size:23px;margin:10px 0;overflow-wrap:anywhere}
     .result{max-width:720px;margin:0 auto 12px;padding:17px 18px;border:1px solid #90c2ef33;border-radius:18px;background:linear-gradient(145deg,#ffffff17,#ffffff09);box-shadow:0 10px 30px #0002}
-    .resultTitle{color:#9bd4ff;font-size:17px;font-weight:700;text-decoration:none;line-height:1.4}.url{font-size:11px;color:#8db79c;margin-top:8px;overflow-wrap:anywhere}.result p{font-size:13px;line-height:1.55;color:#bdcde0;margin:9px 0 0}.empty{max-width:720px;margin:0 auto;color:#bdcde0}
+    .site{display:flex;align-items:center;gap:9px;color:#9fb8d1;font-size:12px;margin-bottom:9px}.favicon{width:20px;height:20px;border-radius:5px;background:#fff;object-fit:contain;padding:2px}.resultTitle{display:block;color:#9bd4ff;font-size:17px;font-weight:700;text-decoration:none;line-height:1.4}.result p{font-size:13px;line-height:1.55;color:#bdcde0;margin:9px 0 0}.empty{max-width:720px;margin:0 auto;color:#bdcde0}
     </style></head><body><header class="top"><div class="brand">S S BROWSER</div><h1 class="query">__QUERY__</h1></header>__CARDS__</body></html>
     """.trimIndent().replace("__QUERY__", escapeHtml(q)).replace("__CARDS__", cards)
 
@@ -248,7 +246,7 @@ class MainActivity : Activity() {
             } catch (_: Exception) { Toast.makeText(this,"Could not start download",Toast.LENGTH_SHORT).show() }
         })
         address.setOnEditorActionListener { _,id,_ -> if(id==EditorInfo.IME_ACTION_GO || id==EditorInfo.IME_ACTION_DONE){openAddress(address.text.toString());true}else false }
-        root.addView(header); root.addView(addressRow); root.addView(controls)
+        root.addView(header); root.addView(controls); root.addView(addressRow)
         root.addView(progress,LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,dp(2)))
         root.addView(web,LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,0,1f))
         setContentView(root); openHome()
