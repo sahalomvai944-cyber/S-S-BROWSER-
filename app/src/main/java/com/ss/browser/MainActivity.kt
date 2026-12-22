@@ -52,9 +52,9 @@ class MainActivity : Activity() {
         if (bold) typeface = Typeface.create("sans-serif", Typeface.BOLD)
     }
 
-    private fun action(value: String, description: String, click: () -> Unit) = label(value, 19f, Color.rgb(224,239,255)).apply {
+    private fun action(value: String, description: String, click: () -> Unit) = label(value, 19f, Color.rgb(40,52,68)).apply {
         contentDescription = description
-        background = shape(Color.rgb(27,43,66), Color.rgb(55,82,116), 15)
+        background = shape(Color.rgb(245,247,250), Color.rgb(224,228,234), 15)
         setOnClickListener { click() }
     }
 
@@ -63,15 +63,15 @@ class MainActivity : Activity() {
         address.setText("")
         val html = """
         <!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>
-        *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:34px 18px;font-family:Arial;color:#edf6ff;background:radial-gradient(ellipse at 50% 5%,#1b4777,#101d31 48%,#080e19);display:flex;align-items:center;justify-content:center}
-        .wrap{width:100%;max-width:520px;text-align:center;padding:34px 22px 27px;border:1px solid #47708b;border-radius:30px;background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.035));box-shadow:0 25px 70px #0008,inset 0 1px #ffffff44;animation:rise .6s ease-out}
+        *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:30px 18px;font-family:Arial;color:#202124;background:#fff;display:flex;align-items:flex-start;justify-content:center}
+        .wrap{width:100%;max-width:520px;text-align:center;padding:42px 18px 27px;background:#fff;animation:rise .35s ease-out}
         @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-        .logo{width:82px;height:82px;margin:0 auto 20px;border-radius:25px;display:grid;place-items:center;font-size:40px;font-weight:900;font-style:italic;letter-spacing:-7px;padding-right:7px;background:linear-gradient(145deg,#b9f2ff,#1889ee 48%,#1a367f);border:1px solid #ffffffaa;box-shadow:0 12px 28px #0078ff66,inset 0 2px 7px #ffffffaa;text-shadow:2px 3px 0 #16428a}
-        h1{font-size:28px;letter-spacing:1.5px;margin:0 0 8px}p{margin:0 0 26px;color:#a9bfd8;font-size:14px}form{display:flex;gap:8px}
-        input{width:100%;min-width:0;padding:15px 16px;border:1px solid #6a91b5;border-radius:15px;background:#040d1acc;color:white;font-size:16px;outline:none}
-        button{border:1px solid #b0e5ff99;border-radius:14px;padding:0 17px;color:white;font-weight:bold;background:linear-gradient(135deg,#168fe9,#3153bd)}
+        .logo{width:64px;height:64px;margin:0 auto 18px;border-radius:20px;display:grid;place-items:center;font-size:29px;font-weight:900;letter-spacing:-5px;padding-right:5px;color:#fff;background:linear-gradient(145deg,#4285f4,#1765cc);box-shadow:0 5px 14px #1a73e833}
+        h1{font-size:25px;letter-spacing:1px;margin:0 0 8px;color:#202124}p{margin:0 0 26px;color:#5f6368;font-size:14px}form{display:flex;gap:8px}
+        input{width:100%;min-width:0;padding:16px 18px;border:1px solid #dadce0;border-radius:28px;background:#fff;color:#202124;font-size:16px;outline:none;box-shadow:0 1px 5px #00000012}
+        button{border:0;border-radius:24px;padding:0 18px;color:#fff;font-weight:bold;background:#1a73e8}
         .tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:25px}.tiles a{color:#d5e8fb;text-decoration:none;font-size:12px;padding:10px 12px;border:1px solid #a ad2ff29;border-radius:12px;background:#ffffff0e}
-        .tag{margin-top:25px;color:#7795b5;font-size:10px;letter-spacing:3px}
+        .tag{margin-top:30px;color:#80868b;font-size:10px;letter-spacing:2px}
         </style></head><body><main class="wrap"><div class="logo">SS</div><h1>S S BROWSER</h1><p>Your browser. Your world.</p>
         <form onsubmit="event.preventDefault();location.href='ssbrowser://search/'+encodeURIComponent(this.q.value)"><input name="q" type="search" placeholder="Search or enter a website" required><button>GO</button></form>
         <div class="tiles"><a href="https://www.youtube.com">YouTube</a><a href="https://www.facebook.com">Facebook</a><a href="https://www.instagram.com">Instagram</a><a href="https://www.tiktok.com">TikTok</a><a href="https://web.telegram.org">Telegram</a><a href="https://www.wikipedia.org">Wikipedia</a></div><div class="tag">FAST • YOUR SPACE • YOUR CONTROL</div></main></body></html>
@@ -122,7 +122,7 @@ class MainActivity : Activity() {
                     val desc = item.optString("description", "")
                     if (link.startsWith("https://") || link.startsWith("http://")) {
                         val host = Uri.parse(link).host ?: ""
-                        val iconUrl = "https://www.google.com/s2/favicons?domain=" + URLEncoder.encode(host, "UTF-8") + "&sz=64"
+                        val iconUrl = "https://" + host + "/favicon.ico"
                         cards.append("<article class='result'><div class='site'><img class='favicon' src='")
                             .append(escapeHtml(iconUrl)).append("' onerror='this.style.display=\'none\''><span>")
                             .append(escapeHtml(host)).append("</span></div><a class='resultTitle' href='")
@@ -140,21 +140,21 @@ class MainActivity : Activity() {
     }
 
     private fun loadingHtml(q: String) = """
-    <html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#091321;color:#eaf4ff;font-family:Arial;padding:30px 20px}.box{max-width:650px;margin:12vh auto;padding:28px;border:1px solid #355574;border-radius:24px;background:linear-gradient(145deg,#1a304a,#101d30);text-align:center}p{color:#a9bfd8}</style></head>
+    <html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#fff;color:#202124;font-family:Arial;padding:30px 20px}.box{max-width:650px;margin:12vh auto;padding:28px;border:1px solid #dadce0;border-radius:20px;background:#fff;text-align:center}p{color:#5f6368}</style></head>
     <body><div class="box"><h2>S S BROWSER</h2><p>Searching for “__QUERY__”...</p></div></body></html>
     """.trimIndent().replace("__QUERY__", escapeHtml(q))
 
     private fun resultsHtml(q: String, cards: String) = """
     <!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#17395c,#091321 48%);color:#eaf4ff;font-family:Arial;padding:22px 16px 40px}
-    .top{max-width:720px;margin:0 auto 20px}.brand{font-size:12px;letter-spacing:3px;color:#8acbff;font-weight:bold}.query{font-size:23px;margin:10px 0;overflow-wrap:anywhere}
-    .result{max-width:720px;margin:0 auto 12px;padding:17px 18px;border:1px solid #90c2ef33;border-radius:18px;background:linear-gradient(145deg,#ffffff17,#ffffff09);box-shadow:0 10px 30px #0002}
-    .site{display:flex;align-items:center;gap:9px;color:#9fb8d1;font-size:12px;margin-bottom:9px}.favicon{width:20px;height:20px;border-radius:5px;background:#fff;object-fit:contain;padding:2px}.resultTitle{display:block;color:#9bd4ff;font-size:17px;font-weight:700;text-decoration:none;line-height:1.4}.result p{font-size:13px;line-height:1.55;color:#bdcde0;margin:9px 0 0}.empty{max-width:720px;margin:0 auto;color:#bdcde0}
+    *{box-sizing:border-box}body{margin:0;background:#fff;color:#202124;font-family:Arial;padding:22px 16px 40px}
+    .top{max-width:720px;margin:0 auto 20px}.brand{font-size:12px;letter-spacing:2px;color:#5f6368;font-weight:bold}.query{font-size:23px;margin:10px 0;overflow-wrap:anywhere}
+    .result{max-width:720px;margin:0 auto 12px;padding:17px 4px;border-bottom:1px solid #e8eaed;background:#fff}
+    .site{display:flex;align-items:center;gap:9px;color:#5f6368;font-size:12px;margin-bottom:9px}.favicon{width:20px;height:20px;border-radius:5px;background:#fff;object-fit:contain;padding:2px}.resultTitle{display:block;color:#1a0dab;font-size:17px;font-weight:500;text-decoration:none;line-height:1.4}.result p{font-size:13px;line-height:1.55;color:#4d5156;margin:9px 0 0}.empty{max-width:720px;margin:0 auto;color:#bdcde0}
     </style></head><body><header class="top"><div class="brand">S S BROWSER</div><h1 class="query">__QUERY__</h1></header>__CARDS__</body></html>
     """.trimIndent().replace("__QUERY__", escapeHtml(q)).replace("__CARDS__", cards)
 
     private fun errorHtml(q: String, error: String) = """
-    <html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#091321;color:#eaf4ff;font-family:Arial;padding:25px 18px}.box{max-width:650px;margin:8vh auto;padding:24px;border:1px solid #355574;border-radius:22px;background:#14253a}p{color:#bdcde0;line-height:1.5}</style></head>
+    <html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#fff;color:#202124;font-family:Arial;padding:25px 18px}.box{max-width:650px;margin:8vh auto;padding:24px;border:1px solid #dadce0;border-radius:20px;background:#fff}p{color:#5f6368;line-height:1.5}</style></head>
     <body><div class="box"><b>S S BROWSER</b><h2>Search temporarily unavailable</h2><p>Query: __QUERY__</p><p>__ERROR__</p></div></body></html>
     """.trimIndent().replace("__QUERY__", escapeHtml(q)).replace("__ERROR__", escapeHtml(error))
 
@@ -186,19 +186,19 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.rgb(8,15,27); window.navigationBarColor = Color.rgb(8,15,27)
+        window.statusBarColor = Color.WHITE; window.navigationBarColor = Color.WHITE; window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         bookmarks.addAll(prefs.getStringSet("bookmarks", emptySet()) ?: emptySet())
         history.addAll(prefs.getStringSet("history", emptySet()) ?: emptySet())
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12),dp(8),dp(12),dp(8)); setBackgroundColor(Color.rgb(8,15,27)) }
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12),dp(8),dp(12),dp(8)); setBackgroundColor(Color.WHITE) }
         val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; orientation = LinearLayout.HORIZONTAL; setPadding(dp(5),dp(8),dp(5),dp(10)) }
-        val brand = label("SS",23f,Color.rgb(119,205,255),true).apply { background = shape(Color.rgb(24,67,112),Color.rgb(75,153,218),13) }
+        val brand = label("SS",23f,Color.WHITE,true).apply { background = shape(Color.rgb(26,115,232),radius=13) }
         header.addView(brand,LinearLayout.LayoutParams(dp(48),dp(42)))
-        header.addView(label("  S S BROWSER",17f,Color.WHITE,true).apply { gravity = Gravity.CENTER_VERTICAL },LinearLayout.LayoutParams(0,dp(42),1f))
+        header.addView(label("  S S BROWSER",17f,Color.rgb(32,33,36),true).apply { gravity = Gravity.CENTER_VERTICAL },LinearLayout.LayoutParams(0,dp(42),1f))
         header.addView(action("⋮","Browser menu") { showMenu(header) },LinearLayout.LayoutParams(dp(44),dp(42)))
-        val addressRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12),0,dp(5),0); background = shape(Color.rgb(24,37,55),Color.rgb(53,78,107),18) }
-        address = EditText(this).apply { hint = "Search or enter website"; setSingleLine(true); textSize = 14f; setTextColor(Color.WHITE); setHintTextColor(Color.rgb(139,160,185)); setBackgroundColor(Color.TRANSPARENT); imeOptions = EditorInfo.IME_ACTION_GO; setPadding(dp(5),0,dp(5),0) }
+        val addressRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12),0,dp(5),0); background = shape(Color.rgb(255,255,255),Color.rgb(218,220,224),24) }
+        address = EditText(this).apply { hint = "Search or enter website"; setSingleLine(true); textSize = 14f; setTextColor(Color.rgb(32,33,36)); setHintTextColor(Color.rgb(95,99,104)); setBackgroundColor(Color.TRANSPARENT); imeOptions = EditorInfo.IME_ACTION_GO; setPadding(dp(5),0,dp(5),0) }
         addressRow.addView(address,LinearLayout.LayoutParams(0,dp(50),1f))
-        addressRow.addView(label("➜",20f,Color.WHITE,true).apply { background = shape(Color.rgb(30,112,190),radius=14); setOnClickListener { openAddress(address.text.toString()) } },LinearLayout.LayoutParams(dp(42),dp(40)))
+        addressRow.addView(label("➜",20f,Color.WHITE,true).apply { background = shape(Color.rgb(26,115,232),radius=18); setOnClickListener { openAddress(address.text.toString()) } },LinearLayout.LayoutParams(dp(42),dp(40)))
         val controls = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(0,dp(9),0,dp(9)) }
         fun addControl(t: String,d: String,cb: () -> Unit): TextView { val v=action(t,d,cb); controls.addView(v,LinearLayout.LayoutParams(0,dp(43),1f).apply { marginStart=dp(3); marginEnd=dp(3) }); return v }
         backButton = addControl("‹","Back") { if (web.canGoBack()) web.goBack() }
@@ -208,7 +208,7 @@ class MainActivity : Activity() {
         addControl("☆","Bookmark and menu") { showMenu(controls) }
         progress = View(this).apply { setBackgroundColor(Color.rgb(55,170,255)); visibility=View.GONE }
         web = WebView(this).apply {
-            setBackgroundColor(Color.rgb(8,15,27)); settings.javaScriptEnabled=true; settings.domStorageEnabled=true
+            setBackgroundColor(Color.WHITE); settings.javaScriptEnabled=true; settings.domStorageEnabled=true
             settings.javaScriptCanOpenWindowsAutomatically=false; settings.setSupportMultipleWindows(false)
             settings.loadsImagesAutomatically=true; settings.useWideViewPort=true; settings.loadWithOverviewMode=true
             settings.setSupportZoom(true); settings.builtInZoomControls=true; settings.displayZoomControls=false
