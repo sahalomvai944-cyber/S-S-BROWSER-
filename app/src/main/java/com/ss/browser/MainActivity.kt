@@ -193,15 +193,12 @@ class MainActivity : Activity() {
         bookmarks.addAll(prefs.getStringSet("bookmarks", emptySet()) ?: emptySet())
         history.addAll(prefs.getStringSet("history", emptySet()) ?: emptySet())
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12),dp(8),dp(12),dp(8)); setBackgroundColor(Color.WHITE) }
-        val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; orientation = LinearLayout.HORIZONTAL; setPadding(dp(5),dp(8),dp(5),dp(10)) }
-        val brand = label("SS",23f,Color.WHITE,true).apply { background = shape(Color.rgb(26,115,232),radius=13) }
-        header.addView(brand,LinearLayout.LayoutParams(dp(48),dp(42)))
-        header.addView(label("  S S BROWSER",17f,Color.rgb(32,33,36),true).apply { gravity = Gravity.CENTER_VERTICAL },LinearLayout.LayoutParams(0,dp(42),1f))
-        header.addView(action("⋮","Browser menu") { showMenu(header) },LinearLayout.LayoutParams(dp(44),dp(42)))
-        val addressRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12),0,dp(5),0); background = shape(Color.rgb(255,255,255),Color.rgb(218,220,224),24) }
-        address = EditText(this).apply { hint = "Search or enter URL"; setSingleLine(true); textSize = 14f; setTextColor(Color.rgb(32,33,36)); setHintTextColor(Color.rgb(95,99,104)); setBackgroundColor(Color.TRANSPARENT); imeOptions = EditorInfo.IME_ACTION_GO; setPadding(dp(5),0,dp(5),0) }
+        val addressRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(5),0,dp(5),0); background = shape(Color.rgb(255,255,255),Color.rgb(218,220,224),24) }
+        addressRow.addView(action("⌂","Home") { openHome() },LinearLayout.LayoutParams(dp(42),dp(42)))
+        address = EditText(this).apply { hint = "Search or enter URL"; setSingleLine(true); textSize = 14f; setTextColor(Color.rgb(32,33,36)); setHintTextColor(Color.rgb(95,99,104)); setBackgroundColor(Color.TRANSPARENT); imeOptions = EditorInfo.IME_ACTION_GO; setPadding(dp(8),0,dp(5),0) }
         addressRow.addView(address,LinearLayout.LayoutParams(0,dp(50),1f))
-        addressRow.addView(label("➜",20f,Color.WHITE,true).apply { background = shape(Color.rgb(26,115,232),radius=18); setOnClickListener { openAddress(address.text.toString()) } },LinearLayout.LayoutParams(dp(42),dp(40)))
+        addressRow.addView(label("➜",20f,Color.WHITE,true).apply { background = shape(Color.rgb(26,115,232),radius=18); setOnClickListener { openAddress(address.text.toString()) } },LinearLayout.LayoutParams(dp(40),dp(40)))
+        addressRow.addView(action("⋮","Browser menu") { showMenu(addressRow) },LinearLayout.LayoutParams(dp(38),dp(40)))
         val searchRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12),0,dp(6),0); background = shape(Color.WHITE,Color.rgb(218,220,224),25) }
         searchInput = EditText(this).apply {
             hint = "Search the web"; setSingleLine(true); textSize = 15f
@@ -234,7 +231,6 @@ class MainActivity : Activity() {
         backButton = addControl("‹","Back") { if (web.canGoBack()) web.goBack() }
         addControl("›","Forward") { if (web.canGoForward()) web.goForward() }
         addControl("↻","Reload") { if (homeVisible) openHome() else web.reload() }
-        addControl("⌂","Home") { openHome() }
         addControl("☆","Bookmark and menu") { showMenu(controls) }
         progress = View(this).apply { setBackgroundColor(Color.rgb(55,170,255)); visibility=View.GONE }
         web = WebView(this).apply {
@@ -276,7 +272,9 @@ class MainActivity : Activity() {
             } catch (_: Exception) { Toast.makeText(this,"Could not start download",Toast.LENGTH_SHORT).show() }
         })
         address.setOnEditorActionListener { _,id,_ -> if(id==EditorInfo.IME_ACTION_GO || id==EditorInfo.IME_ACTION_DONE){openAddress(address.text.toString());true}else false }
-        root.addView(addressRow); root.addView(searchRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50)).apply { topMargin = dp(8) }); root.addView(header); root.addView(controls)
+        root.addView(addressRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50)))
+        root.addView(searchRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50)).apply { topMargin = dp(12); bottomMargin = dp(8) })
+        root.addView(controls)
         root.addView(progress,LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,dp(2)))
         root.addView(web,LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,0,1f))
         setContentView(root); openHome()
