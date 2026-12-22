@@ -18,6 +18,33 @@ class MainActivity : Activity() {
     private lateinit var web: WebView
     private lateinit var address: EditText
 
+    private fun openHome() {
+        address.setText("")
+        val html = """
+            <!doctype html>
+            <html><head>
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <style>
+              body { margin:0; font-family:Arial,sans-serif; background:#101827; color:white; min-height:100vh; display:flex; align-items:center; justify-content:center; }
+              main { width:88%; max-width:520px; text-align:center; }
+              h1 { font-size:38px; margin:0 0 8px; letter-spacing:1px; }
+              p { color:#aab6c8; margin:0 0 28px; }
+              form { display:flex; gap:8px; }
+              input { flex:1; min-width:0; padding:15px; border:0; border-radius:12px; font-size:16px; }
+              button { padding:0 18px; border:0; border-radius:12px; background:#2f80ed; color:white; font-weight:bold; }
+              .sites { margin-top:28px; color:#cbd5e1; font-size:14px; line-height:2.2; }
+            </style></head><body><main>
+              <h1>S S BROWSER</h1><p>Your browser. Your world.</p>
+              <form action="https://duckduckgo.com/" method="get">
+                <input name="q" type="search" placeholder="Search anything..." autofocus>
+                <button type="submit">SEARCH</button>
+              </form>
+              <div class="sites">Instagram · Facebook · YouTube · TikTok · Wikipedia</div>
+            </main></body></html>
+        """.trimIndent()
+        web.loadDataWithBaseURL("https://ssbrowser.local/", html, "text/html", "UTF-8", null)
+    }
+
     private fun openAddress(text: String) {
         val input = text.trim()
         if (input.isEmpty()) return
@@ -145,7 +172,7 @@ class MainActivity : Activity() {
         }
 
         addButton("⌂") {
-            web.loadUrl("https://duckduckgo.com/")
+            openHome()
         }
 
         root.addView(bar)
