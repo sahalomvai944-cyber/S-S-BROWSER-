@@ -68,9 +68,10 @@ class MainActivity : Activity() {
         *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:12px 18px 28px;font-family:Arial,sans-serif;color:#202124;background:#fff}
         .wrap{width:100%;max-width:560px;margin:0 auto;text-align:center;padding:34px 8px 24px;animation:rise .3s ease-out}
         @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-        .logo{width:66px;height:66px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;font-size:25px;font-weight:800;letter-spacing:-2px;color:#fff;background:linear-gradient(145deg,#4285f4,#1765cc);box-shadow:0 2px 7px #00000020}
-        h1{font-size:23px;letter-spacing:1.3px;margin:0 0 6px;color:#202124;font-weight:700}
-        .sub{margin:0 0 34px;color:#70757a;font-size:13px}
+        .brandLogo{width:min(100%,310px);margin:0 auto 10px;display:block;filter:drop-shadow(0 8px 12px #1455a522)}
+        .brandWord{font-size:25px;letter-spacing:1.6px;margin:0 0 5px;color:#101c35;font-weight:900}
+        .brandWord span{color:#1769e8}
+        .sub{margin:0 0 34px;color:#65738b;font-size:12px;letter-spacing:2.1px;font-weight:700;text-transform:uppercase}
         .section{text-align:left;margin:0 auto;max-width:460px}
         .sectionTitle{font-size:14px;font-weight:600;color:#3c4043;margin:0 0 16px 4px}
         .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 8px}
@@ -82,7 +83,17 @@ class MainActivity : Activity() {
         .discoverNote{background:#f8f9fa;border-radius:14px;padding:16px;color:#70757a;font-size:12px;line-height:1.5}
         @media(min-height:700px){.wrap{padding-top:52px}}
         </style></head><body><main class="wrap">
-        <div class="logo">SS</div><h1>S S BROWSER</h1><p class="sub">Your browser. Your world.</p>
+        <svg class="brandLogo" viewBox="0 0 320 116" role="img" aria-label="S S Browser logo">
+        <defs>
+          <linearGradient id="ssBlue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#36c5ff"/><stop offset=".48" stop-color="#0874ed"/><stop offset="1" stop-color="#073caa"/></linearGradient>
+          <linearGradient id="ssSilver" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#c9d8ef"/></linearGradient>
+        </defs>
+        <path d="M42 78 C12 105 4 52 52 22 C94 -4 146 5 165 26" fill="none" stroke="url(#ssBlue)" stroke-width="8" stroke-linecap="round"/>
+        <path d="M278 38 C308 10 316 63 268 91 C226 117 174 107 155 86" fill="none" stroke="url(#ssBlue)" stroke-width="8" stroke-linecap="round"/>
+        <text x="160" y="78" text-anchor="middle" font-family="Arial,sans-serif" font-size="77" font-weight="900" font-style="italic" letter-spacing="-9" fill="url(#ssBlue)" stroke="#ffffff" stroke-width="1.8" paint-order="stroke">SS</text>
+        <circle cx="253" cy="75" r="23" fill="url(#ssBlue)" stroke="#fff" stroke-width="3"/>
+        <path d="M230 75h46 M253 52c-13 12-13 34 0 46 M253 52c13 12 13 34 0 46 M234 64h38 M234 86h38" fill="none" stroke="url(#ssSilver)" stroke-width="1.8" opacity=".95"/>
+        </svg><h1 class="brandWord"><span>S S</span> BROWSER</h1><p class="sub">YOUR BROWSER · YOUR WORLD</p>
         <section class="section"><div class="sectionTitle">Your shortcuts</div><div class="tiles">
         <a class="tile" href="https://www.youtube.com"><span class="tileIcon">▶</span><span class="tileName">YouTube</span></a>
         <a class="tile" href="https://www.facebook.com"><span class="tileIcon">f</span><span class="tileName">Facebook</span></a>
