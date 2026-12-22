@@ -119,8 +119,9 @@ class MainActivity : Activity() {
         if (q.isEmpty()) return
         homeVisible = false
         address.setText(q)
+        // Keep the current page visible while searching. Loading HTML inside WebView
+        // creates a history entry, so Back would return to the stale "Searching..." page.
         progress.visibility = View.VISIBLE
-        web.loadDataWithBaseURL("https://ssbrowser.local/", loadingHtml(q), "text/html", "UTF-8", null)
         network.execute {
             var conn: HttpURLConnection? = null
             try {
