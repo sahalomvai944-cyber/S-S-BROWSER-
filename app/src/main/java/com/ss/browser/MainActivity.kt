@@ -73,7 +73,7 @@ class MainActivity : Activity() {
         .tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:25px}.tiles a{color:#d5e8fb;text-decoration:none;font-size:12px;padding:10px 12px;border:1px solid #a ad2ff29;border-radius:12px;background:#ffffff0e}
         .tag{margin-top:30px;color:#80868b;font-size:10px;letter-spacing:2px}
         </style></head><body><main class="wrap"><div class="logo">SS</div><h1>S S BROWSER</h1><p>Your browser. Your world.</p>
-        <form onsubmit="event.preventDefault();location.href='ssbrowser://search/'+encodeURIComponent(this.q.value)"><input name="q" type="search" placeholder="Search or enter a website" required><button>GO</button></form>
+        <div class="tag">Enter a website address in the top bar, or search the web.</div>
         <div class="tiles"><a href="https://www.youtube.com">YouTube</a><a href="https://www.facebook.com">Facebook</a><a href="https://www.instagram.com">Instagram</a><a href="https://www.tiktok.com">TikTok</a><a href="https://web.telegram.org">Telegram</a><a href="https://www.wikipedia.org">Wikipedia</a></div><div class="tag">FAST • YOUR SPACE • YOUR CONTROL</div></main></body></html>
         """.replace("#a ad2ff29", "#aad2ff29").trimIndent()
         web.loadDataWithBaseURL("https://ssbrowser.local/", html, "text/html", "UTF-8", null)
@@ -197,7 +197,7 @@ class MainActivity : Activity() {
         header.addView(label("  S S BROWSER",17f,Color.rgb(32,33,36),true).apply { gravity = Gravity.CENTER_VERTICAL },LinearLayout.LayoutParams(0,dp(42),1f))
         header.addView(action("⋮","Browser menu") { showMenu(header) },LinearLayout.LayoutParams(dp(44),dp(42)))
         val addressRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12),0,dp(5),0); background = shape(Color.rgb(255,255,255),Color.rgb(218,220,224),24) }
-        address = EditText(this).apply { hint = "Search or enter website"; setSingleLine(true); textSize = 14f; setTextColor(Color.rgb(32,33,36)); setHintTextColor(Color.rgb(95,99,104)); setBackgroundColor(Color.TRANSPARENT); imeOptions = EditorInfo.IME_ACTION_GO; setPadding(dp(5),0,dp(5),0) }
+        address = EditText(this).apply { hint = "Search or enter URL"; setSingleLine(true); textSize = 14f; setTextColor(Color.rgb(32,33,36)); setHintTextColor(Color.rgb(95,99,104)); setBackgroundColor(Color.TRANSPARENT); imeOptions = EditorInfo.IME_ACTION_GO; setPadding(dp(5),0,dp(5),0) }
         addressRow.addView(address,LinearLayout.LayoutParams(0,dp(50),1f))
         addressRow.addView(label("➜",20f,Color.WHITE,true).apply { background = shape(Color.rgb(26,115,232),radius=18); setOnClickListener { openAddress(address.text.toString()) } },LinearLayout.LayoutParams(dp(42),dp(40)))
         val controls = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(0,dp(9),0,dp(9)) }
@@ -247,7 +247,7 @@ class MainActivity : Activity() {
             } catch (_: Exception) { Toast.makeText(this,"Could not start download",Toast.LENGTH_SHORT).show() }
         })
         address.setOnEditorActionListener { _,id,_ -> if(id==EditorInfo.IME_ACTION_GO || id==EditorInfo.IME_ACTION_DONE){openAddress(address.text.toString());true}else false }
-        root.addView(header); root.addView(controls); root.addView(addressRow)
+        root.addView(header); root.addView(addressRow); root.addView(controls)
         root.addView(progress,LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,dp(2)))
         root.addView(web,LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,0,1f))
         setContentView(root); openHome()
