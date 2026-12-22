@@ -9,6 +9,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
+import android.speech.RecognizerIntent
 import android.os.Environment
 import android.view.Gravity
 import android.view.View
@@ -34,6 +35,7 @@ import java.util.concurrent.Executors
 class MainActivity : Activity() {
     private lateinit var web: WebView
     private lateinit var address: EditText
+    private lateinit var searchInput: EditText
     private lateinit var progress: View
     private lateinit var backButton: TextView
     private val prefs by lazy { getSharedPreferences("ss_browser", Context.MODE_PRIVATE) }
@@ -124,7 +126,7 @@ class MainActivity : Activity() {
                         val host = Uri.parse(link).host ?: ""
                         val origin = "https://" + host
                         cards.append("<article class='result'><div class='site'><span class='iconWrap'><img class='favicon' data-origin='")
-                            .append(escapeHtml(origin)).append("' data-step='0' src='").append(escapeHtml(origin + "/favicon.ico"))
+                            .append(escapeHtml(origin)).append("' data-step='0' src='").append(escapeHtml("https://www.google.com/s2/favicons?domain=" + URLEncoder.encode(host.removePrefix("www."), "UTF-8") + "&sz=64"))
                             .append("' onerror=\"var p=['/favicon.png','/favicon.svg','/apple-touch-icon.png','/apple-touch-icon-precomposed.png'];var n=+(this.dataset.step||0);if(n<p.length){this.dataset.step=n+1;this.src=this.dataset.origin+p[n];}else{this.style.display='none';this.nextElementSibling.style.display='grid';}\"><span class='faviconFallback'>")
                             .append(escapeHtml(host.take(1).uppercase())).append("</span></span><span>")
                             .append(escapeHtml(host)).append("</span></div><a class='resultTitle' href='")                            .append(escapeHtml(link)).append("'>").append(escapeHtml(title))
@@ -200,6 +202,33 @@ class MainActivity : Activity() {
         address = EditText(this).apply { hint = "Search or enter URL"; setSingleLine(true); textSize = 14f; setTextColor(Color.rgb(32,33,36)); setHintTextColor(Color.rgb(95,99,104)); setBackgroundColor(Color.TRANSPARENT); imeOptions = EditorInfo.IME_ACTION_GO; setPadding(dp(5),0,dp(5),0) }
         addressRow.addView(address,LinearLayout.LayoutParams(0,dp(50),1f))
         addressRow.addView(label("➜",20f,Color.WHITE,true).apply { background = shape(Color.rgb(26,115,232),radius=18); setOnClickListener { openAddress(address.text.toString()) } },LinearLayout.LayoutParams(dp(42),dp(40)))
+        val searchRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12),0,dp(6),0); background = shape(Color.WHITE,Color.rgb(218,220,224),25) }
+        searchInput = EditText(this).apply {
+            hint = "Search the web"; setSingleLine(true); textSize = 15f
+            setTextColor(Color.rgb(32,33,36)); setHintTextColor(Color.rgb(95,99,104))
+            setBackgroundColor(Color.TRANSPARENT); imeOptions = EditorInfo.IME_ACTION_SEARCH
+            setPadding(dp(4),0,dp(4),0)
+        }
+        searchRow.addView(searchInput, LinearLayout.LayoutParams(0,dp(50),1f))
+        searchRow.addView(action("🎙","Voice search") {
+            try {
+                val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak to search")
+                }
+                startActivityForResult(intent, 101)
+            } catch (_: Exception) { Toast.makeText(this,"Voice search is unavailable",Toast.LENGTH_SHORT).show() }
+        }, LinearLayout.LayoutParams(dp(42),dp(42)))
+        searchRow.addView(action("▣","Choose an image") {
+            val intent = Intent(Intent.ACTION_GET_CONTENT).apply { type = "image/*" }
+            try { startActivityForResult(Intent.createChooser(intent,"Choose image"),102) }
+            catch (_: Exception) { Toast.makeText(this,"No image picker found",Toast.LENGTH_SHORT).show() }
+        }, LinearLayout.LayoutParams(dp(42),dp(42)))
+        searchInput.setOnEditorActionListener { _,id,_ ->
+            if (id == EditorInfo.IME_ACTION_SEARCH || id == EditorInfo.IME_ACTION_DONE || id == EditorInfo.IME_ACTION_GO) {
+                search(searchInput.text.toString()); true
+            } else false
+        }
         val controls = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(0,dp(9),0,dp(9)) }
         fun addControl(t: String,d: String,cb: () -> Unit): TextView { val v=action(t,d,cb); controls.addView(v,LinearLayout.LayoutParams(0,dp(43),1f).apply { marginStart=dp(3); marginEnd=dp(3) }); return v }
         backButton = addControl("‹","Back") { if (web.canGoBack()) web.goBack() }
@@ -247,10 +276,26 @@ class MainActivity : Activity() {
             } catch (_: Exception) { Toast.makeText(this,"Could not start download",Toast.LENGTH_SHORT).show() }
         })
         address.setOnEditorActionListener { _,id,_ -> if(id==EditorInfo.IME_ACTION_GO || id==EditorInfo.IME_ACTION_DONE){openAddress(address.text.toString());true}else false }
-        root.addView(header); root.addView(addressRow); root.addView(controls)
+        root.addView(addressRow); root.addView(searchRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50)).apply { topMargin = dp(8) }); root.addView(header); root.addView(controls)
         root.addView(progress,LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,dp(2)))
         root.addView(web,LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,0,1f))
         setContentView(root); openHome()
+    }
+
+    @Deprecated("Deprecated in Android")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (resultCode != RESULT_OK) return
+        if (requestCode == 101) {
+            val spoken = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull().orEmpty()
+            if (spoken.isNotBlank()) { searchInput.setText(spoken); search(spoken) }
+        } else if (requestCode == 102) {
+            val uri = data?.data
+            if (uri != null) {
+                val share = Intent(Intent.ACTION_SEND).apply { type = "image/*"; putExtra(Intent.EXTRA_STREAM, uri); addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+                startActivity(Intent.createChooser(share, "Search or open image with"))
+            }
+        }
     }
 
     @Deprecated("Deprecated in Android")
