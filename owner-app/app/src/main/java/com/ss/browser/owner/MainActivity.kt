@@ -60,8 +60,7 @@ class MainActivity : Activity() {
         root.addView(text("YOUR BROWSER · YOUR CONTROL", 11f, muted, true).apply {
             letterSpacing = .14f
         })
-        val spacer = TextView(this)
-        root.addView(spacer, LinearLayout.LayoutParams(1, dp(38)))
+        root.addView(TextView(this), LinearLayout.LayoutParams(1, dp(38)))
         root.addView(text("Owner access", 25f, ink, true))
         root.addView(text("Sign in to manage your S S BROWSER.", 14f, muted).apply {
             setPadding(0, dp(8), 0, dp(26))
@@ -86,12 +85,12 @@ class MainActivity : Activity() {
         })
         val username = EditText(this).apply {
             hint = "Username"
-            singleLine = true
+            setSingleLine(true)
         }
         val password = EditText(this).apply {
             hint = "Password"
             inputType = 129
-            singleLine = true
+            setSingleLine(true)
         }
         root.addView(username, LinearLayout.LayoutParams(-1, dp(54)))
         root.addView(password, LinearLayout.LayoutParams(-1, dp(54)).apply { topMargin = dp(10) })
