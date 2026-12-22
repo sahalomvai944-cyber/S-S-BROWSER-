@@ -291,7 +291,7 @@ class MainActivity : Activity() {
         if (resultCode != RESULT_OK) return
         if (requestCode == 101) {
             val spoken = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull().orEmpty()
-            if (spoken.isNotBlank()) { searchInput.setText(spoken); search(spoken) }
+            if (spoken.isNotBlank()) search(spoken)
         } else if (requestCode == 102) {
             val uri = data?.data
             if (uri != null) {
