@@ -6,14 +6,47 @@ import android.os.Bundle
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
 import android.widget.*
-import android.view.View
 import android.graphics.Color
+import android.view.ViewGroup
+import android.net.Uri
+import android.webkit.CookieManager
 
 class MainActivity : Activity() {
 
     private lateinit var web: WebView
     private lateinit var address: EditText
+
+    private fun openAddress(text: String) {
+        val input = text.trim()
+        if (input.isEmpty()) return
+
+        val sites = mapOf(
+            "instagram" to "https://www.instagram.com",
+            "facebook" to "https://www.facebook.com",
+            "youtube" to "https://www.youtube.com",
+            "tiktok" to "https://www.tiktok.com",
+            "telegram" to "https://web.telegram.org",
+            "whatsapp" to "https://web.whatsapp.com",
+            "google" to "https://www.google.com",
+            "wikipedia" to "https://www.wikipedia.org"
+        )
+
+        val name = input.lowercase()
+
+        val url = when {
+            sites.containsKey(name) -> sites[name]!!
+            input.startsWith("https://") ||
+                input.startsWith("http://") -> input
+            !input.contains(" ") && input.contains(".") ->
+                "https://$input"
+            else ->
+                "https://duckduckgo.com/?q=" + Uri.encode(input)
+        }
+
+        web.loadUrl(url)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,31 +67,56 @@ class MainActivity : Activity() {
         val go = Button(this)
         go.text = "GO"
 
-        bar.addView(address, LinearLayout.LayoutParams(0, 55, 1f))
+        bar.addView(
+            address,
+            LinearLayout.LayoutParams(0, 55, 1f)
+        )
         bar.addView(go)
 
         web = WebView(this)
+
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
-        web.webViewClient = WebViewClient()
+        web.settings.javaScriptCanOpenWindowsAutomatically = false
+        web.settings.setSupportMultipleWindows(false)
+
+        CookieManager.getInstance().setAcceptCookie(true)
+        CookieManager.getInstance()
+            .setAcceptThirdPartyCookies(web, true)
+
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(
+                view: WebView?,
+                request: WebResourceRequest?
+            ): Boolean {
+                val url = request?.url?.toString() ?: return true
+
+                return !(
+                    url.startsWith("https://") ||
+                    url.startsWith("http://")
+                )
+            }
+
+            override fun onPageFinished(
+                view: WebView?,
+                url: String?
+            ) {
+                super.onPageFinished(view, url)
+                if (!url.isNullOrEmpty()) {
+                    address.setText(url)
+                }
+            }
+        }
+
         web.webChromeClient = WebChromeClient()
 
         go.setOnClickListener {
-            var url = address.text.toString().trim()
-            if (url.isEmpty()) return@setOnClickListener
-
-            if (url.contains(" ") || !url.contains(".")) {
-                url = "https://www.google.com/search?q=" +
-                    android.net.Uri.encode(url)
-            } else if (!url.startsWith("http")) {
-                url = "https://$url"
-            }
-
-            web.loadUrl(url)
+            openAddress(address.text.toString())
         }
 
-        web.setOnLongClickListener {
-            false
+        address.setOnEditorActionListener { _, _, _ ->
+            openAddress(address.text.toString())
+            true
         }
 
         val controls = LinearLayout(this)
@@ -67,8 +125,11 @@ class MainActivity : Activity() {
         fun addButton(label: String, action: () -> Unit) {
             val button = Button(this)
             button.text = label
+            controls.addView(
+                button,
+                LinearLayout.LayoutParams(0, 55, 1f)
+            )
             button.setOnClickListener { action() }
-            controls.addView(button, LinearLayout.LayoutParams(0, 55, 1f))
         }
 
         addButton("←") {
@@ -84,24 +145,27 @@ class MainActivity : Activity() {
         }
 
         addButton("⌂") {
-            web.loadUrl("https://www.google.com")
+            web.loadUrl("https://duckduckgo.com/")
         }
 
         root.addView(bar)
         root.addView(controls)
+
         root.addView(
             web,
             LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
                 0,
                 1f
             )
         )
 
         setContentView(root)
-        web.loadUrl("https://www.google.com")
+
+        web.loadUrl("https://duckduckgo.com/")
     }
 
+    @Deprecated("Deprecated in Android")
     override fun onBackPressed() {
         if (::web.isInitialized && web.canGoBack()) {
             web.goBack()
