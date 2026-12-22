@@ -191,9 +191,8 @@ class MainActivity : Activity() {
         header.addView(brand, LinearLayout.LayoutParams(dp(48), dp(42)))
         val name = label("  S S BROWSER", 17f, Color.WHITE, true).apply { gravity = Gravity.CENTER_VERTICAL }
         header.addView(name, LinearLayout.LayoutParams(0, dp(42), 1f))
-        val menuButton = action("⋮", "Browser menu") { showMenu(menuButtonAnchor) }
+        val menuButton = action("⋮", "Browser menu") { showMenu(header) }
         header.addView(menuButton, LinearLayout.LayoutParams(dp(44), dp(42)))
-        val menuButtonAnchor = menuButton
 
         val addressRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -234,8 +233,7 @@ class MainActivity : Activity() {
         forwardButton = addControl("›", "Forward") { if (web.canGoForward()) web.goForward() }
         addControl("↻", "Reload") { if (homeVisible) openHome() else web.reload() }
         addControl("⌂", "Home") { openHome() }
-        addControl("☆", "Bookmark and menu") { showMenu(itAnchor) }
-        val itAnchor = controls.getChildAt(controls.childCount - 1)
+        addControl("☆", "Bookmark and menu") { showMenu(controls) }
 
         progress = View(this).apply {
             setBackgroundColor(Color.rgb(55, 170, 255))
