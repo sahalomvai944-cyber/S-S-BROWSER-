@@ -65,19 +65,37 @@ class MainActivity : Activity() {
         address.setText("")
         val html = """
         <!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>
-        *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:30px 18px;font-family:Arial;color:#202124;background:#fff;display:flex;align-items:flex-start;justify-content:center}
-        .wrap{width:100%;max-width:520px;text-align:center;padding:42px 18px 27px;background:#fff;animation:rise .35s ease-out}
-        @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-        .logo{width:64px;height:64px;margin:0 auto 18px;border-radius:20px;display:grid;place-items:center;font-size:29px;font-weight:900;letter-spacing:-5px;padding-right:5px;color:#fff;background:linear-gradient(145deg,#4285f4,#1765cc);box-shadow:0 5px 14px #1a73e833}
-        h1{font-size:25px;letter-spacing:1px;margin:0 0 8px;color:#202124}p{margin:0 0 26px;color:#5f6368;font-size:14px}form{display:flex;gap:8px}
-        input{width:100%;min-width:0;padding:16px 18px;border:1px solid #dadce0;border-radius:28px;background:#fff;color:#202124;font-size:16px;outline:none;box-shadow:0 1px 5px #00000012}
-        button{border:0;border-radius:24px;padding:0 18px;color:#fff;font-weight:bold;background:#1a73e8}
-        .tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:25px}.tiles a{color:#d5e8fb;text-decoration:none;font-size:12px;padding:10px 12px;border:1px solid #a ad2ff29;border-radius:12px;background:#ffffff0e}
-        .tag{margin-top:30px;color:#80868b;font-size:10px;letter-spacing:2px}
-        </style></head><body><main class="wrap"><div class="logo">SS</div><h1>S S BROWSER</h1><p>Your browser. Your world.</p>
-        <div class="tag">Enter a website address in the top bar, or search the web.</div>
-        <div class="tiles"><a href="https://www.youtube.com">YouTube</a><a href="https://www.facebook.com">Facebook</a><a href="https://www.instagram.com">Instagram</a><a href="https://www.tiktok.com">TikTok</a><a href="https://web.telegram.org">Telegram</a><a href="https://www.wikipedia.org">Wikipedia</a></div><div class="tag">FAST • YOUR SPACE • YOUR CONTROL</div></main></body></html>
-        """.replace("#a ad2ff29", "#aad2ff29").trimIndent()
+        *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:12px 18px 28px;font-family:Arial,sans-serif;color:#202124;background:#fff}
+        .wrap{width:100%;max-width:560px;margin:0 auto;text-align:center;padding:34px 8px 24px;animation:rise .3s ease-out}
+        @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+        .logo{width:66px;height:66px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;font-size:25px;font-weight:800;letter-spacing:-2px;color:#fff;background:linear-gradient(145deg,#4285f4,#1765cc);box-shadow:0 2px 7px #00000020}
+        h1{font-size:23px;letter-spacing:1.3px;margin:0 0 6px;color:#202124;font-weight:700}
+        .sub{margin:0 0 34px;color:#70757a;font-size:13px}
+        .section{text-align:left;margin:0 auto;max-width:460px}
+        .sectionTitle{font-size:14px;font-weight:600;color:#3c4043;margin:0 0 16px 4px}
+        .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 8px}
+        .tile{display:flex;flex-direction:column;align-items:center;gap:8px;color:#3c4043;text-decoration:none;font-size:11px;min-width:0}
+        .tileIcon{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#f1f3f4;color:#3c4043;font-size:16px;font-weight:700}
+        .tileName{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .discover{margin:34px auto 0;max-width:460px;text-align:left;border-top:1px solid #e8eaed;padding-top:18px}
+        .discoverHead{font-size:14px;font-weight:600;color:#3c4043;margin:0 0 8px 4px}
+        .discoverNote{background:#f8f9fa;border-radius:14px;padding:16px;color:#70757a;font-size:12px;line-height:1.5}
+        @media(min-height:700px){.wrap{padding-top:52px}}
+        </style></head><body><main class="wrap">
+        <div class="logo">SS</div><h1>S S BROWSER</h1><p class="sub">Your browser. Your world.</p>
+        <section class="section"><div class="sectionTitle">Your shortcuts</div><div class="tiles">
+        <a class="tile" href="https://www.youtube.com"><span class="tileIcon">▶</span><span class="tileName">YouTube</span></a>
+        <a class="tile" href="https://www.facebook.com"><span class="tileIcon">f</span><span class="tileName">Facebook</span></a>
+        <a class="tile" href="https://www.instagram.com"><span class="tileIcon">◎</span><span class="tileName">Instagram</span></a>
+        <a class="tile" href="https://www.tiktok.com"><span class="tileIcon">♪</span><span class="tileName">TikTok</span></a>
+        <a class="tile" href="https://web.telegram.org"><span class="tileIcon">➤</span><span class="tileName">Telegram</span></a>
+        <a class="tile" href="https://www.wikipedia.org"><span class="tileIcon">W</span><span class="tileName">Wikipedia</span></a>
+        <a class="tile" href="https://mail.google.com"><span class="tileIcon">✉</span><span class="tileName">Mail</span></a>
+        <a class="tile" href="https://www.google.com/maps"><span class="tileIcon">⌖</span><span class="tileName">Maps</span></a>
+        </div></section>
+        <section class="discover"><div class="discoverHead">Discover</div><div class="discoverNote">Explore the web and find something interesting. Search above to get started.</div></section>
+        </main></body></html>
+        """.trimIndent()
         web.loadDataWithBaseURL("https://ssbrowser.local/", html, "text/html", "UTF-8", null)
         updateNavigation()
     }
