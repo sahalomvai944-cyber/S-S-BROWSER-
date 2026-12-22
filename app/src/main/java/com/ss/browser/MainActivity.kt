@@ -41,7 +41,7 @@ class MainActivity : Activity() {
               .tag { margin-top:22px; color:rgba(170,205,245,.5); font-size:10px; letter-spacing:4px; }
             </style></head><body><main>
               <div class="mark">SS</div><h1>S S BROWSER</h1><p>Your browser. Your world.</p>
-              <form action="https://duckduckgo.com/" method="get">
+              <form action="https://www.google.com/search" method="get">
                 <input name="q" type="search" placeholder="Search anything..." autofocus>
                 <button type="submit">SEARCH</button>
               </form>
@@ -75,7 +75,7 @@ class MainActivity : Activity() {
             !input.contains(" ") && input.contains(".") ->
                 "https://$input"
             else ->
-                "https://duckduckgo.com/?q=" + Uri.encode(input)
+                "https://www.google.com/search?q=" + Uri.encode(input)
         }
 
         web.loadUrl(url)
