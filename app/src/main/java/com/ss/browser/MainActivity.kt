@@ -122,11 +122,12 @@ class MainActivity : Activity() {
                     val desc = item.optString("description", "")
                     if (link.startsWith("https://") || link.startsWith("http://")) {
                         val host = Uri.parse(link).host ?: ""
-                        val iconUrl = "https://" + host + "/favicon.ico"
-                        cards.append("<article class='result'><div class='site'><img class='favicon' src='")
-                            .append(escapeHtml(iconUrl)).append("' onerror='this.style.display=\'none\''><span>")
-                            .append(escapeHtml(host)).append("</span></div><a class='resultTitle' href='")
-                            .append(escapeHtml(link)).append("'>").append(escapeHtml(title))
+                        val origin = "https://" + host
+                        cards.append("<article class='result'><div class='site'><span class='iconWrap'><img class='favicon' data-origin='")
+                            .append(escapeHtml(origin)).append("' data-step='0' src='").append(escapeHtml(origin + "/favicon.ico"))
+                            .append("' onerror=\"var p=['/favicon.png','/favicon.svg','/apple-touch-icon.png','/apple-touch-icon-precomposed.png'];var n=+(this.dataset.step||0);if(n<p.length){this.dataset.step=n+1;this.src=this.dataset.origin+p[n];}else{this.style.display='none';this.nextElementSibling.style.display='grid';}\"><span class='faviconFallback'>")
+                            .append(escapeHtml(host.take(1).uppercase())).append("</span></span><span>")
+                            .append(escapeHtml(host)).append("</span></div><a class='resultTitle' href='")                            .append(escapeHtml(link)).append("'>").append(escapeHtml(title))
                             .append("</a><p>").append(escapeHtml(desc)).append("</p></article>")
                     }
                 }
@@ -149,7 +150,7 @@ class MainActivity : Activity() {
     *{box-sizing:border-box}body{margin:0;background:#fff;color:#202124;font-family:Arial;padding:22px 16px 40px}
     .top{max-width:720px;margin:0 auto 20px}.brand{font-size:12px;letter-spacing:2px;color:#5f6368;font-weight:bold}.query{font-size:23px;margin:10px 0;overflow-wrap:anywhere}
     .result{max-width:720px;margin:0 auto 12px;padding:17px 4px;border-bottom:1px solid #e8eaed;background:#fff}
-    .site{display:flex;align-items:center;gap:9px;color:#5f6368;font-size:12px;margin-bottom:9px}.favicon{width:20px;height:20px;border-radius:5px;background:#fff;object-fit:contain;padding:2px}.resultTitle{display:block;color:#1a0dab;font-size:17px;font-weight:500;text-decoration:none;line-height:1.4}.result p{font-size:13px;line-height:1.55;color:#4d5156;margin:9px 0 0}.empty{max-width:720px;margin:0 auto;color:#bdcde0}
+    .site{display:flex;align-items:center;gap:9px;color:#5f6368;font-size:12px;margin-bottom:9px}.iconWrap{width:24px;height:24px;position:relative;display:inline-grid;place-items:center;flex:0 0 24px}.favicon{width:22px;height:22px;border-radius:5px;background:#fff;object-fit:contain;padding:1px}.faviconFallback{display:none;position:absolute;inset:0;place-items:center;border-radius:6px;background:#e8f0fe;color:#1967d2;font-size:12px;font-weight:bold}.resultTitle{display:block;color:#1a0dab;font-size:17px;font-weight:500;text-decoration:none;line-height:1.4}.result p{font-size:13px;line-height:1.55;color:#4d5156;margin:9px 0 0}.empty{max-width:720px;margin:0 auto;color:#bdcde0}
     </style></head><body><header class="top"><div class="brand">S S BROWSER</div><h1 class="query">__QUERY__</h1></header>__CARDS__</body></html>
     """.trimIndent().replace("__QUERY__", escapeHtml(q)).replace("__CARDS__", cards)
 
