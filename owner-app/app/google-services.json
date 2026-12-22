@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "10857986544",
+    "project_id": "ss-browser-owner",
+    "storage_bucket": "ss-browser-owner.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:10857986544:android:fb00030ba5fb0d8b378535",
+        "android_client_info": {
+          "package_name": "com.ss.browser.owner"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCz2TZf5o_U2MXazuGkaf5DSQZWb6pTC4c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
