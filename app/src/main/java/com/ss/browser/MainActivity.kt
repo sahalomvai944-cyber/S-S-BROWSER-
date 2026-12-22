@@ -61,7 +61,7 @@ class MainActivity : Activity() {
 
         address = EditText(this)
         address.hint = "Search or enter website"
-        address.singleLine = true
+        address.setSingleLine(true)
         address.setTextColor(Color.BLACK)
 
         val go = Button(this)
