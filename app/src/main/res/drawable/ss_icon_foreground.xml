@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#55200000" android:pathData="M20,31 C20,18 31,12 47,12 C59,12 68,15 77,20 L70,34 C62,30 55,27 46,27 C39,27 35,29 35,33 C35,37 40,38 51,41 C69,45 80,51 80,65 C80,80 67,88 48,88 C34,88 23,84 14,78 L22,63 C30,69 39,73 49,73 C58,73 63,70 63,66 C63,62 58,60 47,57 C29,53 20,47 20,31 Z"/>
+    <path android:fillColor="#EAFBFF" android:pathData="M16,27 C16,14 27,8 43,8 C55,8 64,11 73,16 L66,30 C58,26 51,23 42,23 C35,23 31,25 31,29 C31,33 36,34 47,37 C65,41 76,47 76,61 C76,76 63,84 44,84 C30,84 19,80 10,74 L18,59 C26,65 35,69 45,69 C54,69 59,66 59,62 C59,58 54,56 43,53 C25,49 16,43 16,27 Z"/>
+    <path android:fillColor="#13A9F4" android:pathData="M52,40 C52,27 63,21 79,21 C87,21 94,23 101,27 L95,40 C90,37 84,35 78,35 C71,35 67,37 67,41 C67,44 72,46 81,48 C96,52 103,57 103,68 C103,81 92,88 77,88 C66,88 57,85 50,80 L57,67 C63,72 70,74 78,74 C84,74 88,72 88,69 C88,66 84,64 76,62 C60,58 52,52 52,40 Z"/>
+</vector>
