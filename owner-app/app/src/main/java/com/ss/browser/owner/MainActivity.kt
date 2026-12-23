@@ -215,12 +215,22 @@ class MainActivity : Activity() {
             LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
         page.addView(button("Refresh database status") { refreshSettings(backendStatus) },
             LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(14) })
-        page.addView(dashboardCard("Search & navigation", "Search, suggestions and homepage search"))
-        page.addView(dashboardCard("Features & permissions", "Browser features and website permissions"))
-        page.addView(dashboardCard("Users & statistics", "Active users, usage totals and app activity"))
-        page.addView(dashboardCard("Updates & announcements", "Version information and user notices"))
-        page.addView(dashboardCard("Security", "Owner access, sessions and security events"))
-        page.addView(dashboardCard("System settings", "Backup and configuration"))
+        page.addView(dashboardCard("Branding & appearance", "Browser logo, theme colour and homepage"))
+        page.addView(button("Change logo image URL") { editConfigField("logo_url", "Change browser logo", "https://... image URL") },
+            LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
+        page.addView(button("Change homepage URL") { editConfigField("homepage_url", "Change homepage", "https://...") },
+            LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
+        page.addView(button("Change theme colour") { editConfigField("theme_color", "Change theme colour", "#1769E8") },
+            LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(14) })
+        page.addView(dashboardCard("Search & navigation", "Search service endpoint and browser navigation"))
+        page.addView(button("Change search service URL") { editConfigField("search_endpoint", "Change search service URL", "https://...") },
+            LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(14) })
+        page.addView(dashboardCard("Updates & announcements", "Publish a notice for supported browser versions"))
+        page.addView(button("Publish announcement") { editConfigField("announcement", "Publish announcement", "Write a message for browser users") },
+            LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(14) })
+        page.addView(dashboardCard("Features & permissions", "Feature switches will be connected after the browser client update"))
+        page.addView(dashboardCard("Users & diagnostics", "Usage counts and crash reports require an opt-in browser telemetry update"))
+        page.addView(dashboardCard("Security & system", "Super Owner access and configuration security"))
         refreshSettings(backendStatus)
         page.addView(button("Sign out") {
             auth.signOut()
@@ -272,6 +282,49 @@ class MainActivity : Activity() {
                 }
             }.show()
     }
+
+    private fun editConfigField(fieldName: String, title: String, hintText: String) {
+        val ref = firestore.collection("browser_config").document("settings")
+        ref.get().addOnSuccessListener { doc ->
+            val current = doc.getString(fieldName).orEmpty()
+            val input = EditText(this).apply {
+                hint = hintText
+                setText(current)
+                setSelection(text.length)
+                setPadding(dp(16), dp(12), dp(16), dp(12))
+                if (fieldName == "announcement") minLines = 3
+                inputType = if (fieldName == "announcement")  textInputType() else android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI
+            }
+            AlertDialog.Builder(this)
+                .setTitle(title)
+                .setView(input)
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Save") { _, _ ->
+                    val value = input.text.toString().trim()
+                    if (fieldName != "announcement" && value.isBlank()) {
+                        showNotice("This field cannot be empty.")
+                        return@setPositiveButton
+                    }
+                    if (fieldName.endsWith("_url") || fieldName == "search_endpoint") {
+                        val parsed = android.net.Uri.parse(value)
+                        if (parsed.scheme != "https" || parsed.host.isNullOrBlank()) {
+                            showNotice("Please enter a valid HTTPS URL.")
+                            return@setPositiveButton
+                        }
+                    }
+                    if (fieldName == "theme_color" && !value.matches(Regex("^#[0-9A-Fa-f]{6}$"))) {
+                        showNotice("Use a colour like #1769E8.")
+                        return@setPositiveButton
+                    }
+                    ref.set(mapOf(fieldName to value), com.google.firebase.firestore.SetOptions.merge())
+                        .addOnSuccessListener { showNotice("Saved. Browser clients will apply this after their remote-config update.") }
+                        .addOnFailureListener { showNotice("Save failed: " + it.localizedMessage) }
+                }.show()
+        }.addOnFailureListener { showNotice("Could not load current value: " + it.localizedMessage) }
+    }
+
+    private fun textInputType(): Int =
+        android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
 
     private fun toggleMaintenanceMode() {
         val ref = firestore.collection("browser_config").document("settings")
