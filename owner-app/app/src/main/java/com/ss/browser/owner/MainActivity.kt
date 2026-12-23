@@ -8,23 +8,25 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.widget.Button
-import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.google.android.gms.common.api.ApiException
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 
 class MainActivity : Activity() {
-    private val navy = Color.rgb(16, 29, 56)
-    private val blue = Color.rgb(23, 105, 232)
+    private val navy = Color.rgb(10, 25, 61)
+    private val blue = Color.rgb(20, 105, 240)
     private val ink = Color.rgb(28, 39, 58)
     private val muted = Color.rgb(105, 119, 143)
     private val ownerEmail = "sahalomvai944@gmail.com"
     private lateinit var auth: FirebaseAuth
     private val googleRequestCode = 7104
+    private var signingIn = false
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
@@ -65,69 +67,84 @@ class MainActivity : Activity() {
     private fun base(): LinearLayout = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER_HORIZONTAL
-        setPadding(dp(24), dp(28), dp(24), dp(24))
-        setBackgroundColor(Color.WHITE)
+        setPadding(dp(24), dp(24), dp(24), dp(24))
+        setBackgroundColor(Color.rgb(247, 250, 255))
     }
 
     private fun showWelcome(message: String? = null) {
+        signingIn = false
         val root = base()
-        root.addView(text("SS", 46f, blue, true), LinearLayout.LayoutParams(-1, dp(76)))
-        root.addView(text("S S BROWSER OWNER", 23f, navy, true))
-        root.addView(text("YOUR BROWSER · YOUR CONTROL", 11f, muted, true).apply { letterSpacing = .14f })
-        root.addView(TextView(this), LinearLayout.LayoutParams(1, dp(38)))
+        val logo = ImageView(this).apply {
+            setImageResource(R.drawable.ic_owner_logo)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            contentDescription = "S S BROWSER OWNER premium logo"
+        }
+        root.addView(logo, LinearLayout.LayoutParams(dp(126), dp(126)))
+        root.addView(text("S S BROWSER OWNER", 23f, navy, true).apply {
+            setPadding(0, dp(4), 0, dp(2))
+        })
+        root.addView(text("YOUR BROWSER  ·  YOUR CONTROL", 10f, muted, true).apply { letterSpacing = .13f })
+        root.addView(TextView(this), LinearLayout.LayoutParams(1, dp(26)))
         root.addView(text("Owner access", 25f, ink, true))
         root.addView(text("Sign in with the authorized Owner Google account.", 14f, muted).apply {
-            setPadding(0, dp(8), 0, dp(22))
+            setPadding(0, dp(8), 0, dp(18))
         })
         if (!message.isNullOrBlank()) {
-            root.addView(text(message, 13f, Color.rgb(180, 45, 45)).apply {
-                setPadding(0, 0, 0, dp(12))
-            })
+            root.addView(TextView(this).apply {
+                text = message
+                textSize = 12f
+                setTextColor(Color.rgb(164, 48, 48))
+                gravity = Gravity.CENTER
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+                background = rounded(Color.rgb(255, 238, 238), 12)
+            }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
         }
-        root.addView(button("Continue with Google", true) { startGoogleSignIn() },
-            LinearLayout.LayoutParams(-1, dp(54)))
+        root.addView(button(if (signingIn) "Opening Google…" else "Continue with Google", true) {
+            startGoogleSignIn()
+        }, LinearLayout.LayoutParams(-1, dp(56)))
         root.addView(button("Username & Password (coming soon)") {
-            showNotice("Username and password login has not been connected yet. Use the authorized Google account for now.")
+            showNotice("Username and password login is not connected yet. Please use Google sign-in.")
         }, LinearLayout.LayoutParams(-1, dp(54)).apply { topMargin = dp(12) })
         root.addView(text("Only the configured Super Owner account can enter.", 11f, muted).apply {
             setPadding(0, dp(22), 0, 0)
         })
-        setContentView(root)
+        setContentView(ScrollView(this).apply {
+            isFillViewport = true
+            addView(root)
+        })
     }
 
     private fun startGoogleSignIn() {
+        if (signingIn) return
+        signingIn = true
         try {
             val options = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
                 .requestEmail()
-                .requestIdToken(getString(com.ss.browser.owner.R.string.default_web_client_id))
+                .requestIdToken(getString(R.string.default_web_client_id))
                 .build()
-            val client = GoogleSignIn.getClient(this, options)
-            startActivityForResult(client.signInIntent, googleRequestCode)
+            startActivityForResult(GoogleSignIn.getClient(this, options).signInIntent, googleRequestCode)
         } catch (e: Exception) {
-            showWelcome("Google sign-in setup error: ${e.localizedMessage ?: "Please try again."}")
+            showWelcome("Google setup error: ${e.localizedMessage ?: e.javaClass.simpleName}")
         }
     }
 
-    @Deprecated("Deprecated by Android, retained for broad device compatibility")
+    @Deprecated("Deprecated by Android, retained for compatibility")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode != googleRequestCode) return
-        if (resultCode != RESULT_OK || data == null) {
-            showWelcome("Google sign-in was cancelled. Please try again.")
-            return
-        }
+
         try {
             val task = GoogleSignIn.getSignedInAccountFromIntent(data)
-            val account = task.getResult(com.google.android.gms.common.api.ApiException::class.java)
+            val account = task.getResult(ApiException::class.java)
             val idToken = account.idToken
             if (idToken.isNullOrBlank()) {
-                showWelcome("Google did not return a sign-in token. Check Firebase OAuth setup.")
+                showWelcome("Google returned no ID token. Check the Web OAuth client in Firebase.")
                 return
             }
             auth.signInWithCredential(GoogleAuthProvider.getCredential(idToken, null))
                 .addOnCompleteListener(this) { result ->
                     if (!result.isSuccessful) {
-                        showWelcome("Login failed: ${result.exception?.localizedMessage ?: "Please try again."}")
+                        showWelcome("Firebase login failed: ${result.exception?.localizedMessage ?: "Unknown error"}")
                         return@addOnCompleteListener
                     }
                     val signedEmail = auth.currentUser?.email.orEmpty()
@@ -139,8 +156,17 @@ class MainActivity : Activity() {
                         showDashboard()
                     }
                 }
+        } catch (e: ApiException) {
+            val reason = when (e.statusCode) {
+                12501 -> "Google sign-in was cancelled (status 12501). If you did not cancel, check the Android SHA-1 certificate in Firebase."
+                10 -> "Developer configuration error (status 10). Add this APK's SHA-1 certificate to Firebase Project settings."
+                7 -> "Network error. Check your internet connection and try again."
+                12500 -> "Google sign-in failed (status 12500). Verify the OAuth consent screen and Firebase Google provider."
+                else -> "Google sign-in error ${e.statusCode}: ${e.status.message ?: e.localizedMessage}"
+            }
+            showWelcome(reason)
         } catch (e: Exception) {
-            showWelcome("Google sign-in failed: ${e.localizedMessage ?: "Please try again."}")
+            showWelcome("Sign-in error: ${e.localizedMessage ?: e.javaClass.simpleName}")
         }
     }
 
@@ -149,13 +175,25 @@ class MainActivity : Activity() {
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(20), dp(20), dp(28))
-            setBackgroundColor(Color.WHITE)
+            setBackgroundColor(Color.rgb(247, 250, 255))
         }
-        page.addView(text("S S BROWSER OWNER", 22f, navy, true))
-        page.addView(text("Super Owner Control Center", 13f, muted).apply { setPadding(0, dp(4), 0, dp(8)) })
-        page.addView(text("Signed in: $currentEmail", 12f, blue).apply { setPadding(0, 0, 0, dp(18)) })
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        header.addView(ImageView(this).apply {
+            setImageResource(R.drawable.ic_owner_logo)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }, LinearLayout.LayoutParams(dp(72), dp(72)))
+        header.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(text("S S BROWSER OWNER", 19f, navy, true).apply { gravity = Gravity.START })
+            addView(text("SUPER OWNER CONTROL CENTER", 10f, muted, true).apply { gravity = Gravity.START })
+        })
+        page.addView(header)
+        page.addView(text("Signed in: $currentEmail", 12f, blue).apply { setPadding(0, dp(10), 0, dp(18)) })
         page.addView(TextView(this).apply {
-            text = "Owner authentication is active. Browser settings still need a secure backend/API connection before changes can affect the live S S BROWSER."
+            text = "Owner sign-in is active. Live browser controls require the secure backend connection, which is not connected yet."
             textSize = 12f
             setTextColor(Color.rgb(126, 78, 0))
             setPadding(dp(14), dp(12), dp(14), dp(12))
@@ -166,12 +204,12 @@ class MainActivity : Activity() {
             setPadding(0, dp(20), 0, dp(10))
         })
         page.addView(dashboardCard("Browser identity", "App name, logo, theme and homepage"))
-        page.addView(dashboardCard("Search & navigation", "Search provider, suggestions and homepage search"))
-        page.addView(dashboardCard("Features & permissions", "Manage browser features and website permissions"))
+        page.addView(dashboardCard("Search & navigation", "Search, suggestions and homepage search"))
+        page.addView(dashboardCard("Features & permissions", "Browser features and website permissions"))
         page.addView(dashboardCard("Users & statistics", "Active users, usage totals and app activity"))
         page.addView(dashboardCard("Updates & announcements", "Version information and user notices"))
         page.addView(dashboardCard("Security", "Owner access, sessions and security events"))
-        page.addView(dashboardCard("System settings", "Backup, configuration and future controls"))
+        page.addView(dashboardCard("System settings", "Backup and configuration"))
         page.addView(button("Sign out") {
             auth.signOut()
             GoogleSignIn.getClient(this, GoogleSignInOptions.DEFAULT_SIGN_IN).signOut()
@@ -184,7 +222,8 @@ class MainActivity : Activity() {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(14), dp(16), dp(14))
-            background = rounded(Color.rgb(244, 247, 252), 16)
+            background = rounded(Color.WHITE, 16)
+            elevation = dp(2).toFloat()
         }
         card.addView(TextView(this).apply {
             text = title
@@ -203,6 +242,9 @@ class MainActivity : Activity() {
             textSize = 11f
             setTextColor(blue)
         })
+        val params = LinearLayout.LayoutParams(-1, -2)
+        params.bottomMargin = dp(10)
+        card.layoutParams = params
         return card
     }
 
