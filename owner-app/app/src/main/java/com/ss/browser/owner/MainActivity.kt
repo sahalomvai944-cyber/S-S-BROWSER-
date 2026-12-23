@@ -8,6 +8,8 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.widget.Button
+import android.widget.EditText
+import android.app.AlertDialog
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -17,6 +19,7 @@ import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.firestore.FirebaseFirestore
 
 class MainActivity : Activity() {
     private val navy = Color.rgb(10, 25, 61)
@@ -27,6 +30,7 @@ class MainActivity : Activity() {
     private lateinit var auth: FirebaseAuth
     private val googleRequestCode = 7104
     private var signingIn = false
+    private val firestore by lazy { FirebaseFirestore.getInstance() }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
@@ -192,30 +196,95 @@ class MainActivity : Activity() {
         })
         page.addView(header)
         page.addView(text("Signed in: $currentEmail", 12f, blue).apply { setPadding(0, dp(10), 0, dp(18)) })
-        page.addView(TextView(this).apply {
-            text = "Owner sign-in is active. Live browser controls require the secure backend connection, which is not connected yet."
+        val backendStatus = TextView(this).apply {
+            text = "Connecting to secure settings…"
             textSize = 12f
             setTextColor(Color.rgb(126, 78, 0))
             setPadding(dp(14), dp(12), dp(14), dp(12))
             background = rounded(Color.rgb(255, 246, 224), 12)
-        })
+        }
+        page.addView(backendStatus)
         page.addView(text("Management", 18f, ink, true).apply {
             gravity = Gravity.START
             setPadding(0, dp(20), 0, dp(10))
         })
         page.addView(dashboardCard("Browser identity", "App name, logo, theme and homepage"))
+        page.addView(button("Change browser name") { editBrowserName() },
+            LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
+        page.addView(button("Turn maintenance mode ON / OFF") { toggleMaintenanceMode() },
+            LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
+        page.addView(button("Refresh database status") { refreshSettings(backendStatus) },
+            LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(14) })
         page.addView(dashboardCard("Search & navigation", "Search, suggestions and homepage search"))
         page.addView(dashboardCard("Features & permissions", "Browser features and website permissions"))
         page.addView(dashboardCard("Users & statistics", "Active users, usage totals and app activity"))
         page.addView(dashboardCard("Updates & announcements", "Version information and user notices"))
         page.addView(dashboardCard("Security", "Owner access, sessions and security events"))
         page.addView(dashboardCard("System settings", "Backup and configuration"))
+        refreshSettings(backendStatus)
         page.addView(button("Sign out") {
             auth.signOut()
             GoogleSignIn.getClient(this, GoogleSignInOptions.DEFAULT_SIGN_IN).signOut()
             showWelcome()
         }, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(18) })
         setContentView(ScrollView(this).apply { addView(page) })
+    }
+
+    private fun refreshSettings(status: TextView) {
+        status.text = "Connecting to Firestore…"
+        firestore.collection("browser_config").document("settings").get()
+            .addOnSuccessListener { doc ->
+                if (!doc.exists()) {
+                    status.text = "Database connected, but browser_config/settings was not found."
+                    return@addOnSuccessListener
+                }
+                val name = doc.getString("browser_name") ?: "Not set"
+                val maintenance = doc.getBoolean("maintenance_mode") ?: false
+                status.text = "Firestore connected ✓\nBrowser: " + name + "\nMaintenance mode: " + (if (maintenance) "ON" else "OFF")
+                status.setTextColor(Color.rgb(20, 115, 70))
+                status.background = rounded(Color.rgb(229, 248, 238), 12)
+            }
+            .addOnFailureListener { error ->
+                status.text = "Database connection failed: " + (error.localizedMessage ?: "Check Firestore Rules and internet.")
+                status.setTextColor(Color.rgb(164, 48, 48))
+            }
+    }
+
+    private fun editBrowserName() {
+        val field = EditText(this).apply {
+            setText("S S BROWSER")
+            setSelection(text.length)
+            hint = "Browser name"
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Change browser name")
+            .setView(field)
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Save") { _, _ ->
+                val value = field.text.toString().trim()
+                if (value.isBlank()) {
+                    showNotice("Browser name cannot be empty.")
+                } else {
+                    firestore.collection("browser_config").document("settings")
+                        .update("browser_name", value)
+                        .addOnSuccessListener { showNotice("Browser name saved to Firestore.") }
+                        .addOnFailureListener { showNotice("Save failed: " + it.localizedMessage) }
+                }
+            }.show()
+    }
+
+    private fun toggleMaintenanceMode() {
+        val ref = firestore.collection("browser_config").document("settings")
+        ref.get().addOnSuccessListener { doc ->
+            if (!doc.exists()) {
+                showNotice("Settings document was not found.")
+                return@addOnSuccessListener
+            }
+            val next = !(doc.getBoolean("maintenance_mode") ?: false)
+            ref.update("maintenance_mode", next)
+                .addOnSuccessListener { showNotice("Maintenance mode is now " + (if (next) "ON." else "OFF.")) }
+                .addOnFailureListener { showNotice("Update failed: " + it.localizedMessage) }
+        }.addOnFailureListener { showNotice("Could not read settings: " + it.localizedMessage) }
     }
 
     private fun dashboardCard(title: String, detail: String): LinearLayout {
