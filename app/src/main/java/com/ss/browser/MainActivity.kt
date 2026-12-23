@@ -100,6 +100,17 @@ class MainActivity : Activity() {
     private fun openHome() {
         homeVisible = true
         address.setText("")
+        if (maintenanceMode) {
+            val notice = "<html><body style='font-family:Arial;padding:36px;text-align:center'><h2>${escapeHtml(browserName)}</h2><p>Temporarily unavailable for maintenance.</p></body></html>"
+            web.loadDataWithBaseURL("https://ssbrowser.local/", notice, "text/html", "UTF-8", null)
+            updateNavigation()
+            return
+        }
+        if (homepageUrl.isNotBlank()) {
+            address.setText(homepageUrl)
+            web.loadUrl(homepageUrl)
+            return
+        }
         val html = """
         <!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>
         *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:12px 18px 28px;font-family:Arial,sans-serif;color:#202124;background:#fff}
@@ -175,6 +186,7 @@ class MainActivity : Activity() {
     private fun escapeHtml(s: String) = s.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;").replace("\"","&quot;").replace("'","&#39;")
 
     private fun search(query: String) {
+        if (maintenanceMode) { openHome(); return }
         val q = query.trim()
         if (q.isEmpty()) return
         homeVisible = false
