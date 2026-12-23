@@ -162,7 +162,7 @@ class MainActivity : Activity() {
                 10 -> "Developer configuration error (status 10). Add this APK's SHA-1 certificate to Firebase Project settings."
                 7 -> "Network error. Check your internet connection and try again."
                 12500 -> "Google sign-in failed (status 12500). Verify the OAuth consent screen and Firebase Google provider."
-                else -> "Google sign-in error ${e.statusCode}: ${e.status.message ?: e.localizedMessage}"
+                else -> "Google sign-in error ${e.statusCode}: ${e.status.statusMessage ?: e.localizedMessage}"
             }
             showWelcome(reason)
         } catch (e: Exception) {
