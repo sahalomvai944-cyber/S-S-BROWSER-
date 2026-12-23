@@ -42,7 +42,45 @@ class MainActivity : Activity() {
     private val history = mutableListOf<String>()
     private val network = Executors.newSingleThreadExecutor()
     private var homeVisible = true
-    private val searchEndpoint = "https://ss-browser-search.sahalomvai944.workers.dev/"
+    private var searchEndpoint = "https://ss-browser-search.sahalomvai944.workers.dev/"
+    private val firestoreConfigUrl = "https://firestore.googleapis.com/v1/projects/ss-browser-owner/databases/(default)/documents/browser_config/settings"
+    private var browserName = "S S BROWSER"
+    private var themeColor = "#1769e8"
+    private var homepageUrl = ""
+    private var announcement = ""
+    private var maintenanceMode = false
+
+    private fun fetchRemoteConfig() {
+        network.execute {
+            var conn: HttpURLConnection? = null
+            try {
+                conn = (URL(firestoreConfigUrl).openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    connectTimeout = 12000
+                    readTimeout = 12000
+                    setRequestProperty("Accept", "application/json")
+                }
+                if (conn.responseCode !in 200..299) return@execute
+                val root = JSONObject(conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
+                val fields = root.optJSONObject("fields") ?: return@execute
+                fun stringField(name: String): String = fields.optJSONObject(name)?.optString("stringValue").orEmpty()
+                browserName = stringField("browser_name").ifBlank { browserName }
+                val remoteTheme = stringField("theme_color")
+                if (remoteTheme.matches(Regex("^#[0-9A-Fa-f]{6}$"))) themeColor = remoteTheme
+                val remoteSearch = stringField("search_endpoint")
+                if (remoteSearch.startsWith("https://")) searchEndpoint = remoteSearch
+                val remoteHome = stringField("homepage_url")
+                if (remoteHome.startsWith("https://") || remoteHome.startsWith("http://")) homepageUrl = remoteHome
+                announcement = stringField("announcement")
+                maintenanceMode = fields.optJSONObject("maintenance_mode")?.optBoolean("booleanValue", false) ?: false
+                runOnUiThread { if (::web.isInitialized && homeVisible) openHome() }
+            } catch (_: Exception) {
+                // Keep the built-in browser defaults when remote configuration is unavailable.
+            } finally {
+                conn?.disconnect()
+            }
+        }
+    }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
     private fun shape(color: Int, stroke: Int = Color.TRANSPARENT, radius: Int = 18) =
@@ -110,7 +148,11 @@ class MainActivity : Activity() {
         <section class="discover"><div class="discoverHead">Discover</div><div class="discoverNote">Explore the web and find something interesting. Search above to get started.</div></section>
         </main></body></html>
         """.trimIndent()
-        web.loadDataWithBaseURL("https://ssbrowser.local/", html, "text/html", "UTF-8", null)
+        val brandedHtml = html
+            .replace("S S BROWSER", escapeHtml(browserName))
+            .replace("#1769e8", themeColor)
+            .replace("Explore the web and find something interesting. Search above to get started.", escapeHtml(if (announcement.isNotBlank()) announcement else "Explore the web and find something interesting. Search above to get started."))
+        web.loadDataWithBaseURL("https://ssbrowser.local/", brandedHtml, "text/html", "UTF-8", null)
         updateNavigation()
     }
 
@@ -124,7 +166,11 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun loadWebsite(url: String) { homeVisible = false; web.loadUrl(url) }
+    private fun loadWebsite(url: String) {
+        if (maintenanceMode) { openHome(); return }
+        homeVisible = false
+        web.loadUrl(url)
+    }
 
     private fun escapeHtml(s: String) = s.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;").replace("\"","&quot;").replace("'","&#39;")
 
@@ -281,7 +327,7 @@ class MainActivity : Activity() {
         root.addView(addressRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50)))
         root.addView(progress,LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,dp(2)))
         root.addView(web,LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,0,1f))
-        setContentView(root); openHome()
+        setContentView(root); openHome(); fetchRemoteConfig()
     }
 
     @Deprecated("Deprecated in Android")
