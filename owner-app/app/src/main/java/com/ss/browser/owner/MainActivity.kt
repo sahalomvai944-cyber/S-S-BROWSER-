@@ -50,9 +50,13 @@ class MainActivity : Activity() {
         Button(this).apply {
             text = value
             isAllCaps = false
-            textSize = 15f
-            setTextColor(if (primary) Color.WHITE else blue)
-            background = rounded(if (primary) blue else Color.rgb(239, 245, 255), 14)
+            textSize = 14f
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            minHeight = dp(50)
+            elevation = dp(3).toFloat()
+            setPadding(dp(16), dp(8), dp(16), dp(8))
+            setTextColor(if (primary) Color.WHITE else navy)
+            background = rounded(if (primary) blue else Color.rgb(232, 240, 253), 16)
             setOnClickListener { action() }
         }
 
@@ -228,9 +232,17 @@ class MainActivity : Activity() {
         page.addView(dashboardCard("Updates & announcements", "Publish a notice for supported browser versions"))
         page.addView(button("Publish announcement") { editConfigField("announcement", "Publish announcement", "Write a message for browser users") },
             LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(14) })
-        page.addView(dashboardCard("Features & permissions", "Feature switches will be connected after the browser client update"))
-        page.addView(dashboardCard("Users & diagnostics", "Usage counts and crash reports require an opt-in browser telemetry update"))
-        page.addView(dashboardCard("Security & system", "Super Owner access and configuration security"))
+        page.addView(dashboardCard("Features & permissions", "Remote feature controls for supported browser versions"))
+        page.addView(button("Tabs: ON / OFF") { toggleConfigFlag("feature_tabs_enabled", "Tabs") }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(7) })
+        page.addView(button("Downloads: ON / OFF") { toggleConfigFlag("feature_downloads_enabled", "Downloads") }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(7) })
+        page.addView(button("Voice search: ON / OFF") { toggleConfigFlag("feature_voice_search_enabled", "Voice search") }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(7) })
+        page.addView(button("Incognito: ON / OFF") { toggleConfigFlag("feature_incognito_enabled", "Incognito") }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(14) })
+        page.addView(dashboardCard("Users & diagnostics", "Opt-in anonymous usage totals and crash diagnostics. No browsing history or passwords."))
+        page.addView(button("Enable / disable anonymous diagnostics") { toggleConfigFlag("telemetry_enabled", "Anonymous diagnostics", false) }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(7) })
+        page.addView(button("View user & crash report summary") { showDiagnosticsSummary() }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(14) })
+        page.addView(dashboardCard("Security & system", "Super Owner access, backend health and system safeguards."))
+        page.addView(button("Check security & backend") { checkSecurityStatus() }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(7) })
+        page.addView(button("Review Super Owner account") { showNotice("Authorized Owner: " + (auth.currentUser?.email ?: ownerEmail)) }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(14) })
         refreshSettings(backendStatus)
         page.addView(button("Sign out") {
             auth.signOut()
@@ -238,6 +250,35 @@ class MainActivity : Activity() {
             showWelcome()
         }, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(18) })
         setContentView(ScrollView(this).apply { addView(page) })
+    }
+
+
+    private fun toggleConfigFlag(field: String, label: String, defaultValue: Boolean = true) {
+        val ref = firestore.collection("browser_config").document("settings")
+        ref.get().addOnSuccessListener { doc ->
+            val next = !(doc.getBoolean(field) ?: defaultValue)
+            ref.set(mapOf(field to next), com.google.firebase.firestore.SetOptions.merge())
+                .addOnSuccessListener { showNotice(label + " is now " + if (next) "ON." else "OFF.") }
+                .addOnFailureListener { showNotice("Could not update " + label + ": " + it.localizedMessage) }
+        }.addOnFailureListener { showNotice("Could not read setting: " + it.localizedMessage) }
+    }
+
+    private fun showDiagnosticsSummary() {
+        firestore.collection("browser_stats").document("summary").get()
+            .addOnSuccessListener { doc ->
+                if (!doc.exists()) showNotice("No reports yet. Usage and crash reports will appear after the opt-in browser telemetry update.")
+                else showNotice("Active users: " + (doc.getLong("active_users") ?: 0L) + " | Crash reports: " + (doc.getLong("crash_reports") ?: 0L))
+            }
+            .addOnFailureListener { showNotice("Diagnostics unavailable: " + it.localizedMessage) }
+    }
+
+    private fun checkSecurityStatus() {
+        firestore.collection("browser_config").document("settings").get()
+            .addOnSuccessListener { doc ->
+                val mode = if (doc.getBoolean("maintenance_mode") == true) "ON" else "OFF"
+                showNotice("Backend reachable. Maintenance mode: " + mode + ". Owner account: " + (auth.currentUser?.email ?: "signed out"))
+            }
+            .addOnFailureListener { showNotice("Backend check failed: " + it.localizedMessage) }
     }
 
     private fun refreshSettings(status: TextView) {
